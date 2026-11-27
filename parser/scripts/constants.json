@@ -22,7 +22,7 @@
     "legacy",
     "deprecated"
   ],
-  "key_dependencies": [
+  "key_groups": [
     "iso",
     "iso_relocate",
     "jis",

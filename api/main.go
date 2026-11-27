@@ -72,7 +72,7 @@ func getChar(pool *pgxpool.Pool) http.HandlerFunc {
 			return
 		}
 		singleRows, err := pool.Query(context.Background(), `
-		SELECT layout.id, sk.key_code, base.character, combo.modify_opt_alt,
+		SELECT layout.id, pk.key_code, base.character, combo.modify_opt_alt,
 		combo.modify_shift, combo.modify_caps, combo.modify_ctrl, combo.modify_altgr,
 		layout.native_name AS display_name
 		FROM key_combos AS combo 
@@ -87,10 +87,10 @@ func getChar(pool *pgxpool.Pool) http.HandlerFunc {
 		AND NOT plain.modify_altgr
 		LEFT join characters AS base on base.id = plain.output_char_id
 		JOIN countries as c ON c.id = layout.country_id
-		JOIN standard_keys sk ON sk.id = combo.key_code_id
-		LEFT JOIN key_dependencies kd ON kd.id = sk.enum_id
+		JOIN physical_keys pk ON pk.id = combo.key_code_id
+		LEFT JOIN key_groups kg ON kg.id = pk.group_id
 		WHERE out.character = $1 AND c.native_name = $2
-		AND (kd.enum IS NULL OR kd.enum NOT IN ('jis', 'legacy', 'numpad'))
+		AND (kg.name IS NULL OR kg.name NOT IN ('jis', 'legacy', 'numpad'))
 		AND NOT (combo.modify_caps AND EXISTS (
             SELECT 1
             FROM key_combos AS other
@@ -128,12 +128,12 @@ func getChar(pool *pgxpool.Pool) http.HandlerFunc {
 		}
 		compositions, err := pool.Query(context.Background(), `
 		SELECT comp.id AS composition_id, layout.id AS layout_id, out.character AS output_char, 
-		skey.key_code, base.character AS base_char, combo.modify_shift, combo.modify_caps, combo.modify_opt_alt, steps.step,
+		pk.key_code, base.character AS base_char, combo.modify_shift, combo.modify_caps, combo.modify_opt_alt, steps.step,
 		layout.native_name AS display_name
 		FROM key_combos AS combo 
 		JOIN composition_steps AS steps ON steps.combo_id = combo.id 
     	JOIN compositions AS comp ON comp.id = steps.composition_id
-        JOIN standard_keys AS skey ON skey.id = combo.key_code_id
+        JOIN physical_keys AS pk ON pk.id = combo.key_code_id
 		JOIN characters AS out ON out.id = comp.output_char_id 
 		LEFT JOIN key_combos AS plain on plain.keyboard_id = combo.keyboard_id
         AND plain.key_code_id = combo.key_code_id
@@ -150,10 +150,10 @@ func getChar(pool *pgxpool.Pool) http.HandlerFunc {
         SELECT 1
         FROM composition_steps AS s
         JOIN key_combos AS kc ON kc.id = s.combo_id
-        JOIN standard_keys AS sk ON sk.id = kc.key_code_id
-        JOIN key_dependencies AS kd2 ON kd2.id = sk.enum_id
+        JOIN physical_keys AS pk2 ON pk2.id = kc.key_code_id
+        JOIN key_groups AS kg2 ON kg2.id = pk2.group_id
         WHERE s.composition_id = comp.id
-        AND (kd2.enum = 'jis' OR kd2.enum = 'legacy' OR kd2.enum = 'numpad')
+        AND (kg2.name = 'jis' OR kg2.name = 'legacy' OR kg2.name = 'numpad')
         )
         AND NOT (
         EXISTS (

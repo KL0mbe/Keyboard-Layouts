@@ -59,9 +59,9 @@ def write_files(logsDir, countries, languages, characters, keyCombos, compositio
             steps = [[keyCode, sorted(mods)] for keyCode, mods in composition[2]]
             writer.writerow([composition[0], composition[1], json.dumps(steps)])
 
-    with open(logsDir / "standardKeys.csv", "w", newline="", encoding="utf-8") as eSKeys:
+    with open(logsDir / "physicalKeys.csv", "w", newline="", encoding="utf-8") as eSKeys:
         writer = csv.writer(eSKeys, lineterminator="\n")
-        writer.writerow(["platform", "key_code", "enum"])
+        writer.writerow(["platform", "key_code", "group"])
         keyCodes = {combo[1] for combo in keyCombos}
         for code in keyCodes:
-            writer.writerow(["macOS", code, config.LAYOUT_DEPENDENCY.get(code)])
+            writer.writerow(["macOS", code, config.KEY_GROUPS.get(code)])

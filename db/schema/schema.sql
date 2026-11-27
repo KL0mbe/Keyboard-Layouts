@@ -1,3 +1,4 @@
+BEGIN;
 
 CREATE TABLE countries(
 id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -25,9 +26,9 @@ id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 name TEXT NOT NULL UNIQUE
 );
 
-CREATE TABLE key_dependencies(
+CREATE TABLE key_groups(
 id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-enum TEXT NOT NULL UNIQUE
+name TEXT NOT NULL UNIQUE
 );
 
 CREATE TABLE layout_status(
@@ -39,11 +40,11 @@ CREATE TABLE platforms( id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 name TEXT NOT NULL UNIQUE
 );
 
-CREATE TABLE standard_keys(
+CREATE TABLE physical_keys(
 id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 platform_id INTEGER NOT NULL REFERENCES platforms(id),
 key_code INTEGER NOT NULL,
-enum_id INTEGER REFERENCES key_dependencies(id),
+group_id INTEGER REFERENCES key_groups(id),
 UNIQUE(platform_id, key_code)
 );
 
@@ -67,7 +68,7 @@ modified_at TIMESTAMPTZ NOT NULL DEFAULT now()
 CREATE TABLE key_combos(
 id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 output_char_id INTEGER REFERENCES characters(id),
-key_code_id INTEGER NOT NULL REFERENCES standard_keys(id),
+key_code_id INTEGER NOT NULL REFERENCES physical_keys(id),
 keyboard_id INTEGER NOT NULL REFERENCES keyboard_layouts(id),
 modify_opt_alt BOOL NOT NULL,
 modify_shift BOOL NOT NULL,
@@ -96,3 +97,5 @@ UNIQUE(step, composition_id)
 CREATE INDEX ON key_combos(keyboard_id, output_char_id);
 CREATE INDEX ON composition_steps(composition_id);
 CREATE INDEX ON composition_steps(combo_id);
+
+COMMIT;

@@ -1,7 +1,6 @@
-
 BEGIN;
 
-TRUNCATE countries, languages, characters, letter_layouts, key_dependencies, layout_status, platforms, standard_keys, keyboard_layouts, key_combos, compositions, composition_steps RESTART IDENTITY CASCADE;
+TRUNCATE countries, languages, characters, letter_layouts, key_groups, layout_status, platforms, physical_keys, keyboard_layouts, key_combos, compositions, composition_steps RESTART IDENTITY CASCADE;
 
 
 \set content `cat "/seed/constants.json"`
@@ -15,27 +14,27 @@ SELECT * FROM jsonb_object_keys(:'content'::jsonb -> 'letter_layouts');
 INSERT INTO layout_status (status)
 SELECT * FROM jsonb_array_elements_text(:'content'::jsonb -> 'layout_status');
 
-INSERT INTO key_dependencies (enum)
-SELECT * FROM jsonb_array_elements_text(:'content'::jsonb -> 'key_dependencies');
+INSERT INTO key_groups (name)
+SELECT * FROM jsonb_array_elements_text(:'content'::jsonb -> 'key_groups');
 
 INSERT INTO countries(country, native_name, iso_3166)
 VALUES('X','X','X');
 
 
-CREATE TEMP TABLE IF NOT EXISTS key_code_staging(
+CREATE TEMP TABLE IF NOT EXISTS physical_keys_staging(
 platform TEXT NOT NULL,
 key_code INTEGER NOT NULL,
-enum TEXT
+name text
 ) ON COMMIT DROP;
 
-COPY key_code_staging(platform, key_code, enum) FROM '/seed/logs/standardKeys.csv' WITH (FORMAT csv, HEADER true);
+COPY physical_keys_staging(platform, key_code, name) FROM '/seed/logs/physicalKeys.csv' WITH (FORMAT csv, HEADER true);
 
 
-INSERT INTO standard_keys (platform_id, key_code, enum_id)
-SELECT p.id, kstage.key_code, keydep.id
-FROM key_code_staging AS kstage
-JOIN platforms AS p ON p.name = kstage.platform
-LEFT JOIN key_dependencies AS keydep ON keydep.enum = kstage.enum;
+INSERT INTO physical_keys (platform_id, key_code, group_id)
+SELECT p.id, pkstage.key_code, kgroup.id
+FROM physical_keys_staging AS pkstage
+JOIN platforms AS p ON p.name = pkstage.platform
+LEFT JOIN key_groups AS kgroup ON kgroup.name = pkstage.name;
 
 
 COPY countries(country, native_name, iso_3166) FROM '/seed/logs/countries.csv' WITH (FORMAT csv, HEADER true);
@@ -93,12 +92,12 @@ altgr BOOL NOT NULL
 COPY combos_staging FROM '/seed/logs/combos.csv' WITH (FORMAT csv, HEADER true);
 
 INSERT INTO key_combos (output_char_id, key_code_id, keyboard_id, modify_opt_alt, modify_shift, modify_caps, modify_ctrl, modify_altgr)
-SELECT char.id, skey.id, keyboard.id, cs.opt_alt, cs.shift, cs.caps, cs.ctrl, cs.altgr
+SELECT char.id, pkey.id, keyboard.id, cs.opt_alt, cs.shift, cs.caps, cs.ctrl, cs.altgr
 FROM combos_staging AS cs
 LEFT JOIN characters AS char ON char.character = cs.output_char
-JOIN standard_keys AS skey ON skey.key_code = cs.key_code
+JOIN physical_keys AS pkey ON pkey.key_code = cs.key_code
 JOIN keyboard_layouts AS keyboard ON keyboard.apple_id = cs.apple_id
-    AND skey.platform_id = keyboard.platform_id
+    AND pkey.platform_id = keyboard.platform_id
 WHERE (cs.output_char IS NULL OR char.id IS NOT NULL);
 
 DO $KATHI$
@@ -145,8 +144,8 @@ JOIN key_combos AS combo ON combo.keyboard_id = layout.id
     AND combo.modify_caps = (s.step_data -> 1) ? 'caps'
     AND combo.modify_ctrl = (s.step_data -> 1) ? 'ctrl'
     AND combo.modify_altgr = (s.step_data -> 1) ? 'altgr'
-JOIN standard_keys AS skeys ON skeys.id = combo.key_code_id
-    AND skeys.key_code = (s.step_data ->> 0)::int;
+JOIN physical_keys AS pkey ON pkey.id = combo.key_code_id
+    AND pkey.key_code = (s.step_data ->> 0)::int;
 
 
 DO $KATHI$

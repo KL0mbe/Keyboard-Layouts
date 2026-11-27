@@ -1,4 +1,4 @@
-platform,key_code,enum
+platform,key_code,group
 macOS,0,
 macOS,1,
 macOS,2,

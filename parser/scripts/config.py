@@ -19,7 +19,7 @@ CANON = {
 TARGETS = (frozenset(), {"shift"}, {"option"}, {"caps"}, {"shift", "option"}, {"shift", "caps"},
            {"shift", "option", "caps"}, {"option", "caps"})
 
-LAYOUT_DEPENDENCY = {
+KEY_GROUPS = {
     10: "iso",
     50: "iso_relocate",
     65: "numpad",

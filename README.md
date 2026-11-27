@@ -21,7 +21,7 @@ A lookup tool that maps key combinations to the characters they produce across k
 
 Twelve tables, normalized to 3NF (minimum), each fact lives in one place instead of being duplicated across rows:
 
-- **Hardware specific keys are flagged per key code, not per combo.** Each key code in `standard_keys` can point to a `key_dependencies` entry: `iso` (the ISO-only key next to 1), `iso_relocate` (the key that moves between ANSI and ISO), `jis` (JIS-only keys), `numpad` and `legacy` (codes from keyboards Apple no longer makes). Every other key exists on every keyboard and needs no flag.
+- **Hardware specific keys are flagged per key code, not per combo.** Each key code in `physical_keys` can point to a `key_groups` entry: `iso` (the ISO-only key next to 1), `iso_relocate` (the key that moves between ANSI and ISO), `jis` (JIS-only keys), `numpad` and `legacy` (codes from keyboards Apple no longer makes). Every other key exists on every keyboard and needs no flag.
 - **Variants** are distinguished by a variant number plus a `layout_id` column, instead of baking letter-layout into the identifier. Determined by reading key codes 12-17 in the order (12, 13, 14, 15, 17, 16) as those represent the "qwerty" row.
 - **Dead Keys** are modeled as `compositions` and not `key_combos`, instead the outputs that involve dead keys are. Using ordered `composition_steps`, each pointing to an existing row in `key_combos`. A dead key press like `Shift + ¨` is stored once and reused as the first step of every composition it starts (Ä, ö, ë, ...). Chained dead keys are simply more steps.
 - Derived and redundant columns were identified and removed during normalization.
