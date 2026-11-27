@@ -21,14 +21,14 @@ A lookup tool that maps key combinations to the characters they produce across k
 
 Twelve tables, normalized to 3NF (minimum), each fact lives in one place instead of being duplicated across rows:
 
-- **ANSI and ISO are determined by the key code.** A nullable `required_standard_id` on each key combo flags only the keys where the two form factors actually diverge (e.g. the ISO-only `<` key). Combos shared by both are stored once.
+- **Hardware specific keys are flagged per key code, not per combo.** Each key code in `standard_keys` can point to a `key_dependencies` entry: `iso` (the ISO-only key next to 1), `iso_relocate` (the key that moves between ANSI and ISO), `jis` (JIS-only keys), `numpad` and `legacy` (codes from keyboards Apple no longer makes). Every other key exists on every keyboard and needs no flag.
 - **Variants** are distinguished by a variant number plus a `layout_id` column, instead of baking letter-layout into the identifier. Determined by reading key codes 12-17 in the order (12, 13, 14, 15, 17, 16) as those represent the "qwerty" row.
 - **Dead Keys** are modeled as `compositions` and not `key_combos`, instead the outputs that involve dead keys are. Using ordered `composition_steps`, each pointing to an existing row in `key_combos`. A dead key press like `Shift + ¨` is stored once and reused as the first step of every composition it starts (Ä, ö, ë, ...). Chained dead keys are simply more steps.
 - Derived and redundant columns were identified and removed during normalization.
 
 ### The KLO identifier
 
-Every layout gets a stable identifier that bridges the gap between Windows KLID identifiers and Apple's `com.apple.keylayout.X` names. It's called the KLO Keyboard Layout Code (the O is the "o" in code, since KLC sounded too much like KFC) and takes the form `platform-lang-COUNTRY-variant`, e.g. `m-en-US-2`. Variant `0` is inferred when none is given. It encodes only immutable physical facts about a layout — notably, the ANSI/ISO standard is **not** part of the string. That distinction lives per-key-combo in the schema, since `.keylayout` files are standard-agnostic and rely solely on keycodes, so one identifier maps to one layout regardless of form factor.
+Every layout gets a stable identifier that bridges the gap between Windows KLID identifiers and Apple's `com.apple.keylayout.X` names. It's called the KLO Keyboard Layout Code (the O is the "o" in code, since KLC sounded too much like KFC) and takes the form `platform-lang-COUNTRY-variant`, e.g. `m-en-US-2`. Variant `0` is inferred when none is given. It encodes only immutable physical facts about a layout — notably, the ANSI/ISO standard is **not** part of the string. That distinction lives per key code in the schema, since `.keylayout` files are standard agnostic and rely solely on keycodes, so one identifier maps to one layout regardless of form factor.
 
 ### Data pipeline (macOS)
 
@@ -76,6 +76,7 @@ To wipe and reseed from scratch including the data volume:
 ```bash
 docker compose down -v && docker compose up -d --build
 ```
+The seed checks itself: after each insert it compares the number of staged rows with the number inserted, and aborts with an error if any row was dropped.
 
 ### API usage
 
@@ -121,10 +122,11 @@ The `native_name` is what endpoint 2 expects as the `country` param.
 
     GET /?char=<character>&country=<native_name>
 
-Both params must be URL encoded e.g. ñ -> %C3%B1. Browsers do this automatically but not so with curl and other CLI tools.
+Params must be URL encoded for certain characters, such as `&`, `#`, `+`, `%`. Best to stick to the URL standard and percent encode all non ASCII characters.
 
-Example:
-`curl 'https://api.klombe.com/?char=%C3%B1&country=Danmark'`
+Example:\
+`&` -> `%26`\
+`curl 'https://api.klombe.com/?char=%26&country=Danmark'`
 
 Response:
 
@@ -135,8 +137,10 @@ Response:
       "character": "n",
       "display_name": "Dansk",
       "id": 64,
+      "key_code": 45,
       "modify_altgr": false,
       "modify_ctrl": false,
+      "modify_caps": false,
       "modify_opt_alt": true,
       "modify_shift": false
     }
@@ -146,9 +150,11 @@ Response:
       "base_char": "n",
       "composition_id": 7167,
       "display_name": "Dansk",
+      "key_code": 45,
       "layout_id": 64,
       "modify_opt_alt": false,
       "modify_shift": false,
+      "modify_caps": false,
       "output_char": "ñ",
       "step": 2
     },
@@ -156,9 +162,11 @@ Response:
       "base_char": "¨",
       "composition_id": 7167,
       "display_name": "Dansk",
+      "key_code": 30,
       "layout_id": 64,
       "modify_opt_alt": true,
       "modify_shift": false,
+      "modify_caps": false,
       "output_char": "ñ",
       "step": 1
     }
@@ -170,10 +178,14 @@ Response:
 - `compositions` lists multi step dead key sequences. Group entries by
   `composition_id` and order by `step` to reconstruct each recipe. The example above is one composition: press `Option + ¨` (step 1), then press `n` (step 2) to get `ñ`.
 - `display_name` is the layout's human readable name, `layout_id` or `id` is its numeric key from the Postgres database.
+- `key_code` is the macOS virtual key code of the key to press. It is always present.
+- `character` (single) and `base_char` (compositions) are what that key types with no modifiers, shown as the key's label. They are `null` for keys with no character on their base layer.
+- `modify_caps` means Caps Lock must be on. Caps combos that give the same result as a combo without Caps Lock (or with Shift instead of it) are left out.
+- Keys on the numeric keypad, JIS-only keys and legacy keys are left out of the results, and so is any composition that uses one.
 
 **Errors**:
 
-- Missing params returns 400 Bad Request with plain text message `Missing parameters`.
+- Missing params returns 400 Bad Request with plain text message `Missing parameters: char`.
 - DB failure returns 500 Internal Server Error with plain text message e.g. `Countries Query failed`.
 - Unknown `country` or a `char` with no matches returns 200 OK with empty arrays `{"single":[], "compositions":[]}`
 
@@ -191,7 +203,18 @@ python3 -m macParser.keylayoutParser
 
 ## Status & scope
 
-**v2 (current):** every built in macOS layout (213 after exclusions), shift and option modifier layers, dead key compositions and the query above.
+**v2 (current):** every built in macOS layout (213 after exclusions), shift, option and caps lock modifier layers, dead key compositions and the query above.
+
+### Where the data deliberately differs from the layout files
+
+The database stores what the `.keylayout` files say, with these exceptions:
+
+- **Control characters are stripped.** Keys that only send a control code (tab, return, arrows, escape) have no output, since they don't type a character.
+- **Command and control layers aren't parsed.** Command combinations are shortcuts that apps intercept, and control combinations produce control codes or editing commands, not typed characters.
+- **Right-side modifiers aren't distinguished.** Right shift and left shift are parsed as the same key.
+- **Input-method layouts are excluded.** Chinese, Korean, Japanese kana, Tamil, transliteration and Unicode Hex Input layouts are only the first stage of an input method, so the file alone doesn't say what the user ends up typing, as such they aren't included.
+- **Only one keyboard type is parsed per layout.** A layout file can give different keyboard types their own key mappings. The parser reads the one modern ANSI and ISO keyboards use on almost every layout; JIS mappings, and the ANSI or ISO mapping on 8 layouts where the two differ, aren't parsed yet.
+- **Numpad and legacy keys are stored but hidden.** The database has them like the files do; the API leaves them out of results.
 
 Deliberately deferred to v3:
 

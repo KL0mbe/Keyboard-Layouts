@@ -6,8 +6,6 @@ def extract_keys(root, mapSet, index, baseIndex, baseKey, modifiers_set,
     for key in root.find(f"keyMapSet[@id='{mapSet}']/keyMap[@index='{index}']"):
         output = key.get("output")
         virtualCode = int(key.get("code"))
-        if virtualCode in config.NUMPAD_CODES:
-            continue
         actionElement = None
         if not output:
             action = key.get("action")
@@ -46,6 +44,5 @@ def extract_keys(root, mapSet, index, baseIndex, baseKey, modifiers_set,
         characters[output] = config.get_unicode_char_data(output)
         keyCombos[(finalAppleID, virtualCode, modifiers_set)] = {
             "output": output,
-            "base_key": baseKey.get(virtualCode),
             "key_code": virtualCode,
         }

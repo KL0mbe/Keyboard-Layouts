@@ -22,14 +22,34 @@ TARGETS = (frozenset(), {"shift"}, {"option"}, {"caps"}, {"shift", "option"}, {"
 LAYOUT_DEPENDENCY = {
     10: "iso",
     50: "iso_relocate",
+    65: "numpad",
+    66: "legacy",
+    67: "numpad",
+    69: "numpad",
+    70: "legacy",
+    71: "numpad",
+    72: "legacy",
+    75: "numpad",
+    76: "numpad",
+    77: "legacy",
+    78: "numpad",
+    81: "numpad",
+    82: "numpad",
+    83: "numpad",
+    84: "numpad",
+    85: "numpad",
+    86: "numpad",
+    87: "numpad",
+    88: "numpad",
+    89: "numpad",
+    91: "numpad",
+    92: "numpad",
     93: "jis",
     94: "jis",
     95: "jis",
     102: "jis",
     104: "jis",
 }
-
-NUMPAD_CODES = [65, 67, 69, 71, 75, 76, 78, 81, 82, 83, 84, 85, 86, 87, 88, 89, 91, 92]
 
 LetterRow = [12, 13, 14, 15, 17, 16]
 

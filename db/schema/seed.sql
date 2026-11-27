@@ -69,10 +69,19 @@ JOIN countries AS c ON c.native_name = staging.country
 JOIN letter_layouts AS lay ON lay.name = staging.layout
 JOIN layout_status AS st ON st.status = staging.status;
 
+DO $KATHI$
+DECLARE staged int; inserted int;
+BEGIN
+    SELECT count(*) INTO staged FROM keyboard_staging;
+    SELECT count(*) INTO inserted FROM keyboard_layouts;
+    IF staged <> inserted THEN
+        RAISE EXCEPTION 'keyboard_layouts: % staged, % inserted', staged, inserted;
+    END IF;
+END $KATHI$;
+
 CREATE TEMP TABLE IF NOT EXISTS combos_staging(
-output_char TEXT NOT NULL,
-base_key TEXT NOT NULL,  
-key_code TEXT,
+output_char TEXT,
+key_code INTEGER NOT NULL,
 apple_id TEXT NOT NULL,
 opt_alt BOOL NOT NULL,
 shift BOOL NOT NULL,
@@ -83,15 +92,24 @@ altgr BOOL NOT NULL
 
 COPY combos_staging FROM '/seed/logs/combos.csv' WITH (FORMAT csv, HEADER true);
 
-INSERT INTO key_combos (output_char_id, base_key_id, key_code_id, keyboard_id, modify_opt_alt, modify_shift, modify_caps, modify_ctrl, modify_altgr)
-SELECT char.id, base.id, skey.id, keyboard.id, cs.opt_alt, cs.shift, cs.caps, cs.ctrl, cs.altgr
+INSERT INTO key_combos (output_char_id, key_code_id, keyboard_id, modify_opt_alt, modify_shift, modify_caps, modify_ctrl, modify_altgr)
+SELECT char.id, skey.id, keyboard.id, cs.opt_alt, cs.shift, cs.caps, cs.ctrl, cs.altgr
 FROM combos_staging AS cs
-JOIN characters AS char ON char.character = cs.output_char
-JOIN characters AS base ON base.character = cs.base_key
-LEFT JOIN standard_keys AS skey ON skey.key_code = CAST(cs.key_code AS INTEGER)
+LEFT JOIN characters AS char ON char.character = cs.output_char
+JOIN standard_keys AS skey ON skey.key_code = cs.key_code
 JOIN keyboard_layouts AS keyboard ON keyboard.apple_id = cs.apple_id
-    AND skey.platform_id = keyboard.platform_id;
+    AND skey.platform_id = keyboard.platform_id
+WHERE (cs.output_char IS NULL OR char.id IS NOT NULL);
 
+DO $KATHI$
+DECLARE staged int; inserted int;
+BEGIN
+    SELECT count(*) INTO staged FROM combos_staging;
+    SELECT count(*) INTO inserted FROM key_combos;
+    IF staged <> inserted THEN
+        RAISE EXCEPTION 'key_combos: % staged, % inserted', staged, inserted;
+    END IF;
+END $KATHI$;
 
 CREATE TEMP TABLE IF NOT EXISTS composition_staging(
 output_char TEXT NOT NULL,
@@ -115,8 +133,7 @@ RETURNING id
 ), paired AS (
 SELECT id AS composition_id, row_number() OVER (ORDER BY id) AS rn
 FROM ins
-)
-INSERT INTO composition_steps(step, composition_id, combo_id)
+) INSERT INTO composition_steps(step, composition_id, combo_id)
 SELECT s.step_order, p.composition_id, combo.id
 FROM rows
 JOIN paired AS p ON p.rn = rows.rn
@@ -130,5 +147,26 @@ JOIN key_combos AS combo ON combo.keyboard_id = layout.id
     AND combo.modify_altgr = (s.step_data -> 1) ? 'altgr'
 JOIN standard_keys AS skeys ON skeys.id = combo.key_code_id
     AND skeys.key_code = (s.step_data ->> 0)::int;
+
+
+DO $KATHI$
+DECLARE staged int; inserted int;
+BEGIN
+    SELECT count(*) INTO staged FROM composition_staging;
+    SELECT count(*) INTO inserted FROM compositions;
+    IF staged <> inserted THEN
+        RAISE EXCEPTION 'compositions: % staged, % inserted', staged, inserted;
+    END IF;
+END $KATHI$;
+
+DO $KATHI$
+DECLARE staged int; inserted int;
+BEGIN
+    SELECT sum(jsonb_array_length(steps)) INTO staged FROM composition_staging;
+    SELECT count(*) INTO inserted FROM composition_steps;
+    IF staged <> inserted THEN
+        RAISE EXCEPTION 'compositions_steps: % staged, % inserted', staged, inserted;
+    END IF;
+END $KATHI$;
     
 COMMIT;

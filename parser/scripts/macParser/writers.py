@@ -27,7 +27,6 @@ def write_files(logsDir, countries, languages, characters, keyCombos, compositio
         writer.writerow(
             [
                 "output",
-                "base_key",
                 "key_code",
                 "keyboard_apple_id",
                 "opt_alt",
@@ -39,20 +38,18 @@ def write_files(logsDir, countries, languages, characters, keyCombos, compositio
         )
         for key, value in keyCombos.items():
             mods = key[2]
-            if value["base_key"] is not None:
-                writer.writerow(
-                    [
-                        value["output"],
-                        value["base_key"],
-                        value["key_code"],
-                        key[0],
-                        "option" in mods,
-                        "shift" in mods,
-                        "caps" in mods,
-                        False,
-                        False,
-                    ]
-                )
+            writer.writerow(
+                [
+                    value["output"],
+                    value["key_code"],
+                    key[0],
+                    "option" in mods,
+                    "shift" in mods,
+                    "caps" in mods,
+                    False,
+                    False,
+                ]
+            )
 
     with open(logsDir / "compositions.csv", "w", newline="", encoding="utf-8"
               ) as eCompositions:

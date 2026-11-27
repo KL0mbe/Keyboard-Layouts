@@ -25,6 +25,8 @@
   "key_dependencies": [
     "iso",
     "iso_relocate",
-    "jis"
+    "jis",
+    "legacy",
+    "numpad"
   ]
 }

@@ -69,7 +69,7 @@ with open(config.logsDir / "layouts.csv", "w", newline="", encoding="utf-8") as 
                          keyCombos=keyCombos, finalAppleID=finalAppleID, )
 
         # extract Dead Keys
-        extract_dead_keys(root, characters, actionIDToCombo, compositions, finalAppleID)
+        extract_dead_keys(root, characters, actionIDToCombo, compositions, finalAppleID, keyCombos)
 
         # Set country and language
         langAlpha, countryAlpha, country, nativeCountry = extract_country_language(finalAppleID, languages, countries)

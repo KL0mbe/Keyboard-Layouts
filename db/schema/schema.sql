@@ -66,8 +66,7 @@ modified_at TIMESTAMPTZ NOT NULL DEFAULT now()
 
 CREATE TABLE key_combos(
 id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-output_char_id INTEGER NOT NULL REFERENCES characters(id),
-base_key_id INTEGER NOT NULL REFERENCES characters(id),
+output_char_id INTEGER REFERENCES characters(id),
 key_code_id INTEGER NOT NULL REFERENCES standard_keys(id),
 keyboard_id INTEGER NOT NULL REFERENCES keyboard_layouts(id),
 modify_opt_alt BOOL NOT NULL,
@@ -90,7 +89,10 @@ CREATE TABLE composition_steps(
 id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 step INTEGER NOT NULL,
 composition_id INTEGER NOT NULL REFERENCES compositions(id),
-combo_id INTEGER NOT NULL REFERENCES key_combos(id)
+combo_id INTEGER NOT NULL REFERENCES key_combos(id),
+UNIQUE(step, composition_id)
 );
 
 CREATE INDEX ON key_combos(keyboard_id, output_char_id);
+CREATE INDEX ON composition_steps(composition_id);
+CREATE INDEX ON composition_steps(combo_id);

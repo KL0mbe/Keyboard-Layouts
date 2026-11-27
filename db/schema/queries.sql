@@ -14,7 +14,7 @@ CREATE SCHEMA public;
 -- check all inserts
 docker compose logs db | grep -E "COPY|INSERT|ERROR"
 -- enter the psql db
-docker compose exec db psql -U KLombe -d keyboards
+docker compose exec db psql -U <USER> -d keyboards
 
 -- QUERY for answering "how to type •" on a specific keyboard
 SELECT layout.id, base.character, combo.modify_opt_alt, combo.modify_shift, combo.modify_ctrl, combo.modify_altgr

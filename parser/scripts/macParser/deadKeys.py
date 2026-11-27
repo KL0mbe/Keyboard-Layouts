@@ -19,7 +19,7 @@ def recursive_steps(root, state, actionIdToCombo):
     return None 
 
 
-def extract_dead_keys(root, characters, actionIDToCombo, compositions, finalAppleID):
+def extract_dead_keys(root, characters, actionIDToCombo, compositions, finalAppleID, keyCombos):
     for action in root.findall("actions/action"):
         for when in action.findall("when"):
             if when.get("state") != "none" and when.get("output"):
@@ -32,8 +32,13 @@ def extract_dead_keys(root, characters, actionIDToCombo, compositions, finalAppl
                 primers = recursive_steps(root, when.get("state"), actionIDToCombo)
                 if not primers:
                     continue
-                len(primers)
 
+                for code, mods in primers + [resolver]:
+                    if (finalAppleID, code, mods) not in keyCombos:
+                        keyCombos[(finalAppleID, code, mods)] = {
+                            "output": None,
+                            "key_code": code,
+                        }
                 compositions.append(
                     [
                         when.get("output"),
