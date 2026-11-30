@@ -210,8 +210,8 @@ python3 -m macParser.keylayoutParser
 The database stores what the `.keylayout` files say, with these exceptions:
 
 - **Control characters are stripped.** Keys that only send a control code (tab, return, arrows, escape) have no output, since they don't type a character.
-- **Command and control layers aren't parsed.** Command combinations are shortcuts that apps intercept, and control combinations produce control codes or editing commands, not typed characters.
-- **Right-side modifiers aren't distinguished.** Right shift and left shift are parsed as the same key.
+- **Command and control layers aren't parsed.** The layouts define outputs for them, but text fields don't insert characters typed with command or control. 
+- **Right side modifiers aren't distinguished.** Many layouts have separate rules for right side modifiers; right shift, right option and right control, but these date from old ADB keyboards. No current apple keyboard (USB or Bluetooth) reports the two sides separately, so those rules never apply.
 - **Input-method layouts are excluded.** Chinese, Korean, Japanese kana, Tamil, transliteration and Unicode Hex Input layouts are only the first stage of an input method, so the file alone doesn't say what the user ends up typing, as such they aren't included.
 - **Only one keyboard type is parsed per layout.** A layout file can give different keyboard types their own key mappings. The parser reads the one modern ANSI and ISO keyboards use on almost every layout; JIS mappings, and the ANSI or ISO mapping on 8 layouts where the two differ, aren't parsed yet.
 - **Numpad and legacy keys are stored but hidden.** The database has them like the files do; the API leaves them out of results.

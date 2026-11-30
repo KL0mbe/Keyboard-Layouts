@@ -38,7 +38,7 @@ func main() {
 
 func getCountries(pool *pgxpool.Pool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		rows, err := pool.Query(context.Background(), "SELECT * FROM countries")
+		rows, err := pool.Query(r.Context(), "SELECT * FROM countries")
 		if err != nil {
 			log.Println("countries query:", err)
 			http.Error(w, "Countries Query failed", http.StatusInternalServerError)
@@ -71,7 +71,7 @@ func getChar(pool *pgxpool.Pool) http.HandlerFunc {
 			http.Error(w, errorMessage, http.StatusBadRequest)
 			return
 		}
-		singleRows, err := pool.Query(context.Background(), `
+		singleRows, err := pool.Query(r.Context(), `
 		SELECT layout.id, pk.key_code, base.character, combo.modify_opt_alt,
 		combo.modify_shift, combo.modify_caps, combo.modify_ctrl, combo.modify_altgr,
 		layout.native_name AS display_name
@@ -126,7 +126,7 @@ func getChar(pool *pgxpool.Pool) http.HandlerFunc {
 			http.Error(w, "Key Combo: reading rows failed", http.StatusInternalServerError)
 			return
 		}
-		compositions, err := pool.Query(context.Background(), `
+		compositions, err := pool.Query(r.Context(), `
 		SELECT comp.id AS composition_id, layout.id AS layout_id, out.character AS output_char, 
 		pk.key_code, base.character AS base_char, combo.modify_shift, combo.modify_caps, combo.modify_opt_alt, steps.step,
 		layout.native_name AS display_name
@@ -175,7 +175,8 @@ func getChar(pool *pgxpool.Pool) http.HandlerFunc {
         JOIN key_combos AS kc ON kc.id = s.combo_id
         WHERE s.composition_id = twin.id
         AND kc.modify_caps
-        )));`, char, country)
+        )))
+        ORDER BY comp.id, steps.step;`, char, country)
 		if err != nil {
 			log.Printf("compositions query (char=%q country=%q): %v", char, country, err)
 			http.Error(w, "Composition query failed", http.StatusInternalServerError)

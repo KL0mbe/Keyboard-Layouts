@@ -41,7 +41,7 @@ def write_files(logsDir, countries, languages, characters, keyCombos, compositio
             writer.writerow(
                 [
                     value["output"],
-                    value["key_code"],
+                    key[1],
                     key[0],
                     "option" in mods,
                     "shift" in mods,

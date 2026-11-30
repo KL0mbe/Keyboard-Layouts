@@ -42,7 +42,4 @@ def extract_keys(root, mapSet, index, baseIndex, baseKey, modifiers_set,
         if index == baseIndex:
             baseKey[virtualCode] = output
         characters[output] = config.get_unicode_char_data(output)
-        keyCombos[(finalAppleID, virtualCode, modifiers_set)] = {
-            "output": output,
-            "key_code": virtualCode,
-        }
+        keyCombos[(finalAppleID, virtualCode, modifiers_set)] = {"output": output}

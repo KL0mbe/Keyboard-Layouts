@@ -97,5 +97,6 @@ UNIQUE(step, composition_id)
 CREATE INDEX ON key_combos(keyboard_id, output_char_id);
 CREATE INDEX ON composition_steps(composition_id);
 CREATE INDEX ON composition_steps(combo_id);
+CREATE INDEX ON compositions(output_char_id, keyboard_id);
 
 COMMIT;
