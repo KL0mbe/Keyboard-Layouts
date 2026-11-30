@@ -1,25 +1,27 @@
 import config
 
 
-def recursive_steps(root, state, actionIdToCombo):
+def recursive_steps(root, state, actionIdToCombo, visited=frozenset()):
+    if state in visited:
+        return []
+    result = []
     for action in root.findall("actions/action"):
         for when in action:
             if when.get("next") == state:
+                if when.get("output") is not None:
+                    continue
                 entries = actionIdToCombo.get(action.get("id"))
                 if not entries:
-                    return None
+                    continue
                 if when.get("state") == "none":
                     before = [[]]
                 else:
-                    before = recursive_steps(root, when.get("state"), actionIdToCombo)
-                if before is None:
-                    return None
-                result = []
+                    before = recursive_steps(root, when.get("state"), actionIdToCombo, visited | {state})
+
                 for path in before:
                     for entry in entries:
                         result.append(path + [entry])
-                return result
-    return None 
+    return result
 
 
 def extract_dead_keys(root, characters, actionIDToCombo, compositions, finalAppleID, keyCombos):

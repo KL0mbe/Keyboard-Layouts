@@ -37,14 +37,14 @@ Real layout data is messy, so most of the work is ingest:
 1. Extract every layout installed on macOS with macXtract. Each file is named by its official Apple ID (`com.apple.keylayout.X`) from the TIS registry, so layout identity needs no matching.
 2. Skip excluded layouts and strip control character references the XML parser can't read.
 3. Parse each `.keylayout` into key-combo → character mappings, resolving which modifier layer each combination selects.
-4. Resolve each layout's dead key state (\<actions>, \<when state=...>, \<terminators>) into ordered multi step sequences, including chained dead key compositions.
+4. Resolve each layout's dead key state (\<actions>, \<when state=...>, \<terminators>) into ordered multi step sequences, including chained dead key compositions. Every key press that triggers a step's action, and every action that leads into a dead key state, becomes its own composition. Only silent steps are included in compositions, that means that a key that types something and then enters a state is not included in compositions as it is not a dead key.
 5. Resolve each layout's language/country and native name, then assemble the KLO and the database rows in csv files.
 
 ## Queries
 
 v2 (macOS Beta) supports the core lookup end to end:
 
-- **Character-name lookup**: given a character and country, return its native name and every way to produce it on that country's layouts, both single combos(shift+q -> Q) as well as multi stage dead key compositions(option+¨, then shift + A -> Ã).
+- **Character-name lookup**: given a character and country, return every way to produce it on that country's layouts, both single combos(shift+q -> Q) as well as multi stage dead key compositions(option+¨, then shift + A -> Ã).
 
 ## Setup
 
@@ -147,18 +147,6 @@ Response:
   ],
   "compositions": [
     {
-      "base_char": "n",
-      "composition_id": 7167,
-      "display_name": "Dansk",
-      "key_code": 45,
-      "layout_id": 64,
-      "modify_opt_alt": false,
-      "modify_shift": false,
-      "modify_caps": false,
-      "output_char": "ñ",
-      "step": 2
-    },
-    {
       "base_char": "¨",
       "composition_id": 7167,
       "display_name": "Dansk",
@@ -169,23 +157,35 @@ Response:
       "modify_caps": false,
       "output_char": "ñ",
       "step": 1
+    },
+    {
+      "base_char": "n",
+      "composition_id": 7167,
+      "display_name": "Dansk",
+      "key_code": 45,
+      "layout_id": 64,
+      "modify_opt_alt": false,
+      "modify_shift": false,
+      "modify_caps": false,
+      "output_char": "ñ",
+      "step": 2
     }
   ]
 }
 ```
 
 - `single` lists key combos that produce the character in one press.
-- `compositions` lists multi step dead key sequences. Group entries by
-  `composition_id` and order by `step` to reconstruct each recipe. The example above is one composition: press `Option + ¨` (step 1), then press `n` (step 2) to get `ñ`.
+- `compositions` lists multi step dead key sequences. Entries are ordered by `composition_id`, then `step`; group them by `composition_id` to reconstruct each recipe. The example above is one composition: press `Option + ¨` (step 1), then press `n` (step 2) to get `ñ`.
 - `display_name` is the layout's human readable name, `layout_id` or `id` is its numeric key from the Postgres database.
 - `key_code` is the macOS virtual key code of the key to press. It is always present.
 - `character` (single) and `base_char` (compositions) are what that key types with no modifiers, shown as the key's label. They are `null` for keys with no character on their base layer.
 - `modify_caps` means Caps Lock must be on. Caps combos that give the same result as a combo without Caps Lock (or with Shift instead of it) are left out.
+- A composition with a Caps Lock step is left out when the same layout has a composition for that character without one.
 - Keys on the numeric keypad, JIS-only keys and legacy keys are left out of the results, and so is any composition that uses one.
 
 **Errors**:
 
-- Missing params returns 400 Bad Request with plain text message `Missing parameters: char`.
+- Missing params returns 400 Bad Request with plain text message `Missing Parameters: char`.
 - DB failure returns 500 Internal Server Error with plain text message e.g. `Countries Query failed`.
 - Unknown `country` or a `char` with no matches returns 200 OK with empty arrays `{"single":[], "compositions":[]}`
 
