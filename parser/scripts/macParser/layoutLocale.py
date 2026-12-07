@@ -7,7 +7,8 @@ en = Locale("en")
 
 def extract_country_language(appleID, languages, countries):
     cleanedID = config.clean_str(appleID.split(".")[-1])
-    lang = pc.languages.lookup(config.LayoutLocale.get(cleanedID).get("language"))
+    code = config.LayoutLocale.get(cleanedID).get("language")
+    lang = pc.languages.get(alpha_2=code) if len(code) == 2 else pc.languages.get(alpha_3=code)
     langAlpha = getattr(lang, "alpha_2", None) or lang.alpha_3
     hasLocale = localedata.exists(langAlpha)
 
@@ -21,7 +22,7 @@ def extract_country_language(appleID, languages, countries):
     }
 
     if dictCountry is not None:
-        country = pc.countries.lookup(dictCountry)
+        country = pc.countries.get(alpha_2=dictCountry)
         countryAlpha = country.alpha_2
     else:
         country = None

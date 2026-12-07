@@ -4,6 +4,7 @@ from macParser.deadKeys import extract_dead_keys
 from macParser.keyParser import extract_keys
 from cleaners.xmlCleaner import cleanLayout
 from macParser.writers import write_files
+from macParser.klo import assemble_klo
 import xml.etree.ElementTree as ET
 import config
 import json
@@ -15,10 +16,16 @@ characters = {}
 keyCombos = {}
 compositions = []
 
-kloList = []
+kloRegistry = {}
 
 with open(config.parserDir / "TISNames/loctable.json", newline="", encoding="utf-8") as f:
     loctable = json.load(f)
+
+with open(config.parserDir / "scripts/kloRegistry.csv", "r", newline="", encoding="utf-8") as f:
+    data = csv.DictReader(f)
+    for row in data:
+        # noinspection PyTypeChecker
+        kloRegistry[row["source_id"]] = row["klo"]
 
 loctable_keys = {
     key.lower().replace(" ", "").replace("-", "").replace("_", ""): key for key in loctable["en"].keys()
@@ -89,14 +96,7 @@ with open(config.logsDir / "layouts.csv", "w", newline="", encoding="utf-8") as 
         nativeDisplayName = nativeNames.get(key)
 
         # assemble KLO
-        baseKLO = f"m-{langAlpha}-{countryAlpha}"
-        klo = baseKLO
-        # V2: More stable way of iding klo (so its consistent across different runs)
-        variant = 1
-        while klo in kloList:
-            klo = baseKLO + f"-{variant}"
-            variant += 1
-        kloList.append(klo)
+        klo = assemble_klo(kloRegistry, finalAppleID, langAlpha, countryAlpha)
 
         # platform,lang,country,layout,status,english_name,display_name,klo,klid,apple
         writer.writerow(
@@ -114,5 +114,5 @@ with open(config.logsDir / "layouts.csv", "w", newline="", encoding="utf-8") as 
             ]
         )
 
-write_files(config.logsDir, countries, languages, characters, keyCombos, compositions)
+write_files(config.logsDir, countries, languages, characters, keyCombos, compositions, kloRegistry)
 print("Wrote all files")

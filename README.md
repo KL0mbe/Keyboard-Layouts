@@ -30,6 +30,11 @@ Twelve tables, normalized to 3NF (minimum), each fact lives in one place instead
 
 Every layout gets a stable identifier that bridges the gap between Windows KLID identifiers and Apple's `com.apple.keylayout.X` names. It's called the KLO Keyboard Layout Code (the O is the "o" in code, since KLC sounded too much like KFC) and takes the form `platform-lang-COUNTRY-variant`, e.g. `m-en-US-2`. Variant `0` is inferred when none is given. It encodes only immutable physical facts about a layout — notably, the ANSI/ISO standard is **not** part of the string. That distinction lives per key code in the schema, since `.keylayout` files are standard agnostic and rely solely on keycodes, so one identifier maps to one layout regardless of form factor.
 
+KLOs are assigned through a registry, `parser/scripts/kloRegistry.csv`, which maps each layout's source id (Apple's `com.apple.keylayout.X`, Windows KLID) to its KLO. The parser reuses a registered KLO as is. A layout not yet in the registry gets the next free variant number for its `lang-COUNTRY` and is added. Rows are never deleted, so a retired layout's KLO is never reused. Variant `0` (no suffix) goes to the layout most commonly used on that platform in that country at the time of the original seed.
+
+**The registry is subject to change until the first release.**  
+From then on it is frozen: existing KLOs never change, and new layouts are only ever appended.
+
 ### Data pipeline (macOS)
 
 Real layout data is messy, so most of the work is ingest:

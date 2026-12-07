@@ -6,11 +6,13 @@ Estonia,Eesti,EE
 Sweden,Sweden,SE
 Sweden,Sverige,SE
 Croatia,Hrvatska,HR
+Israel,ישראל,IL
 United Kingdom,United Kingdom,GB
 Norway,Norway,NO
 India,भारत,IN
 India,ভারত,IN
 Ukraine,Україна,UA
+Spain,España,ES
 Malta,Malta,MT
 Czechia,Česko,CZ
 Nigeria,Nàìjíríà,NG
@@ -23,7 +25,7 @@ Russia,Россия,RU
 United States,ᏌᏊ ᎢᏳᎾᎵᏍᏔᏅ ᏍᎦᏚᎩ,US
 Sri Lanka,ශ්‍රී ලංකාව,LK
 France,France,FR
-India,India,IN
+India,ভাৰত,IN
 Uzbekistan,Oʻzbekiston,UZ
 Canada,Canada,CA
 Kyrgyzstan,Кыргызстан,KG
@@ -47,7 +49,7 @@ Germany,Deutschland,DE
 Latvia,Latvija,LV
 India,ইন্দিয়া,IN
 Australia,Australia,AU
-Hungary,Hungary,HU
+Hungary,Magyarország,HU
 Algeria,Lezzayer,DZ
 Bhutan,འབྲུག,BT
 Iceland,Ísland,IS
@@ -62,14 +64,14 @@ Serbia,Србија,RS
 Tonga,Tonga,TO
 India,ಭಾರತ,IN
 Lithuania,Lietuva,LT
-Ghana,Ghana,GH
+Ghana,Gaana,GH
 Norway,Norga,NO
 Switzerland,Suisse,CH
 Belgium,België,BE
 Italy,Italia,IT
 Georgia,საქართველო,GE
 Cambodia,កម្ពុជា,KH
-Ireland,Ireland,IE
+Ireland,Éire,IE
 Türkiye,Türkiye,TR
 Myanmar (Burma),မြန်မာ,MM
 Pakistan,پاکستان,PK
@@ -77,6 +79,7 @@ India,ଭାରତ,IN
 North Macedonia,Северна Македонија,MK
 Morocco,ⵍⵎⵖⵔⵉⴱ,MA
 United Kingdom,Y Deyrnas Unedig,GB
+India,India,IN
 Russia,Раҫҫей,RU
 Tajikistan,Тоҷикистон,TJ
 Norway,Norge,NO
@@ -97,5 +100,6 @@ Netherlands,Nederland,NL
 Switzerland,Schweiz,CH
 Slovenia,Slovenija,SI
 Kazakhstan,Қазақстан,KZ
+India,भारतः,IN
 India,ہِندوستان,IN
 Faroe Islands,Føroyar,FO

@@ -8,7 +8,7 @@ Lule Sami,julevsámegiella,smj
 Swedish,svenska,sv
 Croatian,hrvatski,hr
 Hebrew,עברית,he
-En,,enc
+English,English,en
 Maithili,मैथिली,mai
 Bengali,বাংলা,bn
 Hmong,,hmn
@@ -29,7 +29,7 @@ Cherokee,ᏣᎳᎩ,chr
 Sinhala,සිංහල,si
 Ume Sami,,sju
 French,français,fr
-As,,asz
+Assamese,অসমীয়া,as
 Uzbek,o‘zbek,uz
 Amharic,አማርኛ,am
 Kirghiz,кыргызча,ky
@@ -52,7 +52,7 @@ Telugu,తెలుగు,te
 German,Deutsch,de
 Latvian,latviešu,lv
 Manipuri,মৈতৈলোন্,mni
-Hu,,huo
+Hungarian,magyar,hu
 Kabyle,Taqbaylit,kab
 Dzongkha,རྫོང་ཁ,dz
 Chickasaw,Chikashshanompaʼ,cic
@@ -65,13 +65,13 @@ Western Apache,,apw
 Rejang,,rej
 Maori,Māori,mi
 Serbian,српски,sr
-To,,toz
+Tonga (Tonga Islands),lea fakatonga,to
 Kannada,ಕನ್ನಡ,kn
 Fulah,Pulaar,ff
 Syriac,ܣܘܪܝܝܐ,syr
 Lithuanian,lietuvių,lt
 Rohingya,𐴌𐴗𐴥𐴝𐴙𐴚𐴒𐴙𐴝,rhg
-Ak,,akq
+Akan,Akan,ak
 Arabic,العربية,ar
 Dutch,Nederlands,nl
 Italian,italiano,it
@@ -79,7 +79,7 @@ Georgian,ქართული,ka
 Hindi,हिन्दी,hi
 Northern Kurdish,,kmr
 Khmer,ខ្មែរ,km
-Ga,Gã,gaa
+Irish,Gaeilge,ga
 Turkish,Türkçe,tr
 Nepali (macrolanguage),नेपाली,ne
 Burmese,မြန်မာ,my
@@ -117,7 +117,7 @@ Mi'kmaq,Lʼnuiʼsuti,mic
 Southern Sami,Åarjelsaemien gïele,sma
 Western Armenian,,hyw
 Kazakh,қазақ тілі,kk
-Sa,,sax
+Sanskrit,संस्कृत भाषा,sa
 Kashmiri,کٲشُر,ks
-Ha,,haq
+Hausa,Hausa,ha
 Faroese,føroyskt,fo

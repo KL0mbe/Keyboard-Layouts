@@ -3,7 +3,7 @@ import json
 import csv
 
 
-def write_files(logsDir, countries, languages, characters, keyCombos, compositions):
+def write_files(logsDir, countries, languages, characters, keyCombos, compositions, kloRegistry):
     with open(logsDir / "countries.csv", "w", newline="", encoding="utf-8") as eCountries:
         writer = csv.writer(eCountries, lineterminator="\n")
         writer.writerow(["country", "native_name", "iso_3166"])
@@ -65,3 +65,10 @@ def write_files(logsDir, countries, languages, characters, keyCombos, compositio
         keyCodes = {combo[1] for combo in keyCombos}
         for code in keyCodes:
             writer.writerow(["macOS", code, config.KEY_GROUPS.get(code)])
+
+    with open(config.parserDir / "scripts/kloRegistry.csv", "w", newline="", encoding="utf-8") as eKLO:
+        writer = csv.writer(eKLO, lineterminator="\n")
+        writer.writerow(["source_id", "klo"])
+        for (appleID, klo) in kloRegistry.items():
+            writer.writerow([appleID, klo])
+
